@@ -109,7 +109,7 @@ void ClientApp::onConnect()
         m_status = "Connected";
         m_logs.push_back(Log(Log::INFO, "Connected to server"));
     }
-    catch(std::runtime_error error)
+    catch(std::runtime_error& error)
     {
         m_logs.push_back(Log(Log::ERROR, error.what()));
     }
@@ -132,7 +132,7 @@ void ClientApp::onSend()
         std::string receivedMessage = m_clientConnection.read();
         m_logs.push_back(Log(Log::RECEIVED, receivedMessage));
     }
-    catch(std::runtime_error error)
+    catch(std::runtime_error& error)
     {
         m_logs.push_back(Log(Log::ERROR, error.what()));
     }
