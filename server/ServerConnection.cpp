@@ -1,4 +1,9 @@
+#include <iostream>
+#include <format>
+
 #include "ServerConnection.h"
+
+#include "external/rl_gputex.h"
 
 ServerConnection::~ServerConnection()
 {
@@ -14,8 +19,8 @@ void ServerConnection::init(const int port)
         throw std::runtime_error("Failed to create socket");
     }
 
-    // int opt = 1;
-    // setsockopt(m_serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    int opt = 1;
+    setsockopt(m_serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
     m_socketAddress.sin_family = AF_INET;
     m_socketAddress.sin_addr.s_addr = INADDR_ANY;
@@ -34,19 +39,47 @@ void ServerConnection::init(const int port)
     }
 }
 
+void ServerConnection::start()
+{
+    m_isRunning = true;
+    m_listenThread = std::jthread(&ServerConnection::run, this);
+}
+
+void ServerConnection::stop()
+{
+    m_isRunning = false;
+    // ::close(m_serverSocket);
+    // TODO clear clients ???
+
+    if (m_serverSocket != -1)
+    {
+        ::shutdown(m_serverSocket, SHUT_RDWR);
+        ::close(m_serverSocket);
+        m_serverSocket = -1;
+    }
+}
+
 void ServerConnection::run()
 {
-    while(true)
+    while(m_isRunning)
     {
-        socklen_t addressLen = sizeof(m_socketAddress);
-        int newSocket = ::accept(m_serverSocket, (sockaddr*) &m_socketAddress, &addressLen);
+        sockaddr_in clientAddress{};
+        socklen_t clientAddressLen = sizeof(clientAddress);
+
+        int newSocket = ::accept(m_serverSocket, (sockaddr*) &clientAddress, &clientAddressLen);
         if(newSocket < 0)
         {
-            std::perror("test");
-            std::cerr << "Failed to accept connection";
+            if(!m_isRunning) break;
+            if(errno == EINTR) continue;
+
+            m_logs.add(Log(Log::ERROR, "Failed to accept connection"));
             continue;
         }
 
-        m_clients.emplace_back(std::make_unique<Client>(newSocket));
+        std::unique_ptr<Client> newClient = std::make_unique<Client>(newSocket, m_logs);
+        m_logs.add(
+            Log(Log::INFO, std::format("Client id={} connected", newClient->getId()))
+        );
+        m_clients.push_back(std::move(newClient));
     }
 }

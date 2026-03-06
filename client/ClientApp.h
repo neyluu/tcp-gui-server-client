@@ -7,7 +7,7 @@
 #include "imgui.h"
 
 #include "ClientConnection.h"
-#include "Log.h"
+#include "../common/Log.h"
 
 
 class ClientApp

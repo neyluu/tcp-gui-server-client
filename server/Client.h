@@ -3,11 +3,15 @@
 
 #include <thread>
 
+#include "../common/Logs.h"
+
 class Client
 {
 public:
-    Client(int socket);
+    Client(int socket, Logs& logs);
     ~Client();
+
+    int getId() const { return m_id; }
 
 private:
     void run();
@@ -15,6 +19,7 @@ private:
     int m_id;
     int m_socket;
     std::jthread m_thread;
+    Logs& m_logs;
 
     inline static int s_lastId = 0;
 };
