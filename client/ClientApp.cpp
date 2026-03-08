@@ -5,6 +5,7 @@
 #include "raylib.h"
 #include "imgui.h"
 #include "rlImGui.h"
+#include "../common/ConnectionError.h"
 
 ClientApp::ClientApp()
 {
@@ -134,6 +135,11 @@ void ClientApp::onSend()
 
         std::string receivedMessage = m_clientConnection.read();
         m_logs.push_back(Log(Log::RECEIVED, receivedMessage));
+    }
+    catch(ConnectionError& error)
+    {
+        m_status = "Disconnected";
+        m_logs.push_back(Log(Log::ERROR, error.what()));
     }
     catch(std::runtime_error& error)
     {

@@ -34,6 +34,7 @@ add_executable(client
         ClientApp.cpp
         ClientApp.h
         ../common/Logs.h
+        ../common/ConnectionError.h
 )
 #set(raylib_VERBOSE 1)
 target_link_libraries(client imgui_raylib raylib)

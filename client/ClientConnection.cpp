@@ -8,6 +8,8 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
+#include <../common/ConnectionError.h>
+
 ClientConnection::~ClientConnection()
 {
     this->disconnect();
@@ -52,6 +54,7 @@ void ClientConnection::send(const std::string& message) const
         if( ! (errno == EINTR || errno == EAGAIN))
         {
             disconnect();
+            throw ConnectionError("Failed to conenct with server");
         }
 
         throw std::runtime_error("Failed to sent message");
@@ -67,13 +70,14 @@ std::string ClientConnection::read() const
     if(readValue == 0)
     {
         disconnect();
-        throw std::runtime_error("Failed to connect with server");
+        throw ConnectionError("Failed to connect with server");
     }
     if(readValue < 0)
     {
         if( ! (errno == EINTR || errno == EAGAIN))
         {
             disconnect();
+            throw ConnectionError("Failed to connect with server");
         }
 
         throw std::runtime_error("Failed to read message");
