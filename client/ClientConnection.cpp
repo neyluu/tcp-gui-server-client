@@ -1,12 +1,12 @@
 #include "ClientConnection.h"
 
-#include <iostream>
 #include <string>
 #include <memory>
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <cstring>
 
 #include <../common/ConnectionError.h>
 
@@ -43,6 +43,15 @@ void ClientConnection::connect(const std::string& ip, const int port)
     {
         ::close(m_socket);
         throw std::runtime_error("Connection failed");
+    }
+
+    char buffer[8] = {0};
+    ssize_t readValue = ::read(m_socket, buffer, sizeof(buffer));
+
+    if(readValue != 0 && strcmp(buffer, "::BUSY") == 0)
+    {
+        ::close(m_socket);
+        throw std::runtime_error("Server busy");
     }
 }
 

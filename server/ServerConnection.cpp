@@ -1,4 +1,3 @@
-#include <iostream>
 #include <format>
 
 #include "ServerConnection.h"
@@ -7,10 +6,6 @@
 ServerConnection::~ServerConnection()
 {
     stop();
-//    close(m_serverSocket);
-//    m_serverSocket = -1;
-//
-//    std::cout  << "conn\n";
 }
 
 void ServerConnection::init(const int port)
@@ -22,7 +17,7 @@ void ServerConnection::init(const int port)
     }
 
     int opt = 1;
-    setsockopt(m_serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    ::setsockopt(m_serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
     m_socketAddress.sin_family = AF_INET;
     m_socketAddress.sin_addr.s_addr = INADDR_ANY;
@@ -73,8 +68,6 @@ void ServerConnection::run()
         sockaddr_in clientAddress {};
         socklen_t clientAddressLen = sizeof(clientAddress);
 
-        std::cout << "servercon run\n";
-
         int newSocket = ::accept(m_serverSocket, (sockaddr*) &clientAddress, &clientAddressLen);
         if(newSocket < 0)
         {
@@ -82,6 +75,15 @@ void ServerConnection::run()
             if(errno == EINTR) continue;
 
             m_logs.add(Log(Log::ERROR, "Failed to accept connection"));
+            continue;
+        }
+
+        if(clientsCount() >= m_maxClients)
+        {
+            std::string msg = "::BUSY";
+            ::send(newSocket, msg.c_str(), msg.size(), 0);
+
+            m_logs.add(Log(Log::WARNING, "New client rejected, server is full"));
             continue;
         }
 

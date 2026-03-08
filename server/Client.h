@@ -19,12 +19,13 @@ private:
     void run();
 
     int m_id;
-    std::atomic<bool> m_isRunning = true;
     bool m_isDead = false;
-    int m_socket;
-    std::jthread m_thread;
-    Logs& m_logs;
 
+    int m_socket;
+    std::atomic<bool> m_isRunning = true;
+    std::jthread m_thread;
+
+    Logs& m_logs;
     inline static int s_lastId = 0;
 };
 

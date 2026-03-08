@@ -8,7 +8,6 @@
 
 #include "Client.h"
 #include "../common/Logs.h"
-#include "../common/Log.h"
 
 // This class was made based on this Medium.com article
 // https://medium.com/@naseefcse/ip-tcp-programming-for-beginners-using-c-5bafb3788001
@@ -36,13 +35,16 @@ public:
 private:
     void run();
 
+    const int m_maxClients = 3;
+
     std::jthread m_listenThread;
     std::atomic<bool> m_isRunning = false;
     int m_serverSocket = -1;
-
     sockaddr_in m_socketAddress {};
+
     std::mutex m_clientsMutex;
     Clients m_clients;
+
     Logs& m_logs;
 };
 
