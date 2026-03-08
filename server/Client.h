@@ -11,12 +11,16 @@ public:
     Client(int socket, Logs& logs);
     ~Client();
 
+    void stop();
     int getId() const { return m_id; }
+    bool isDead() const { return m_isDead; }
 
 private:
     void run();
 
     int m_id;
+    std::atomic<bool> m_isRunning = true;
+    bool m_isDead = false;
     int m_socket;
     std::jthread m_thread;
     Logs& m_logs;

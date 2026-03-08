@@ -3,7 +3,7 @@
 
 #include <thread>
 #include <memory>
-#include <netinet//in.h>
+#include <netinet/in.h>
 #include <vector>
 
 #include "Client.h"
@@ -12,6 +12,8 @@
 
 // This class was made based on this Medium.com article
 // https://medium.com/@naseefcse/ip-tcp-programming-for-beginners-using-c-5bafb3788001
+
+using Clients = std::vector<std::unique_ptr<Client>>;
 
 class ServerConnection
 {
@@ -23,8 +25,13 @@ public:
     void init(int port);
     void start();
     void stop();
+    void cleanup();
 
-    int clientsCount() const { return m_clients.size(); }
+    int clientsCount()
+    {
+        std::unique_lock lock(m_clientsMutex);
+        return m_clients.size();
+    }
 
 private:
     void run();
@@ -34,7 +41,8 @@ private:
     int m_serverSocket = -1;
 
     sockaddr_in m_socketAddress {};
-    std::vector<std::unique_ptr<Client>> m_clients;
+    std::mutex m_clientsMutex;
+    Clients m_clients;
     Logs& m_logs;
 };
 

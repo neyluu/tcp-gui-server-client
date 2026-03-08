@@ -19,8 +19,8 @@ public:
 
 private:
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
-    const int m_windowWidth = 800;
-    const int m_windowHeight = 600;
+    const int m_windowWidth = 600;
+    const int m_windowHeight = 400;
 
     Logs m_logs;
     ServerConnection m_serverConnection {m_logs};

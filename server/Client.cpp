@@ -19,8 +19,8 @@ Client::Client(int socket, Logs& logs)
 
 Client::~Client()
 {
-    close(m_socket);
-    m_logs.add(Log(Log::INFO, std::format("Closing client id={}", m_id)));
+    stop();
+    std::cout << "client " << m_id ;
 }
 
 void Client::run()
@@ -28,12 +28,15 @@ void Client::run()
     constexpr int bufferSize = 1024;
     char buffer[bufferSize];
 
-    while(true)
+    while(m_isRunning)
     {
+        std::cout << std::format("client run id={}\n", m_id);
+
         ssize_t readValue = ::read(m_socket, buffer, bufferSize);
         if(readValue == 0)
         {
             m_logs.add(Log(Log::ERROR, std::format("Client id={} disconnected", m_id)));
+            m_isDead = true;
             break;
         }
 
@@ -58,4 +61,19 @@ void Client::run()
             m_logs.add(Log(Log::SENT, std::format("{} sent back to client id={}", message, m_id)));
         }
     }
+}
+
+void Client::stop()
+{
+    m_isRunning = false;
+
+    if (m_socket != -1)
+    {
+        shutdown(m_socket, SHUT_RDWR);
+        close(m_socket);
+        m_socket = -1;
+    }
+
+    m_isDead = true;
+    m_logs.add(Log(Log::INFO, std::format("Closing client id={}", m_id)));
 }

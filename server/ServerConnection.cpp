@@ -3,12 +3,14 @@
 
 #include "ServerConnection.h"
 
-#include "external/rl_gputex.h"
 
 ServerConnection::~ServerConnection()
 {
-    close(m_serverSocket);
-    m_serverSocket = -1;
+    stop();
+//    close(m_serverSocket);
+//    m_serverSocket = -1;
+//
+//    std::cout  << "conn\n";
 }
 
 void ServerConnection::init(const int port)
@@ -32,7 +34,7 @@ void ServerConnection::init(const int port)
         throw std::runtime_error("Failed to bind socket");
     }
 
-    if(::listen(m_serverSocket, 1) < 0)
+    if(::listen(m_serverSocket, 3) < 0)
     {
         ::close(m_serverSocket);
         throw std::runtime_error("Failed to listen for connection");
@@ -48,8 +50,6 @@ void ServerConnection::start()
 void ServerConnection::stop()
 {
     m_isRunning = false;
-    // ::close(m_serverSocket);
-    // TODO clear clients ???
 
     if (m_serverSocket != -1)
     {
@@ -57,14 +57,23 @@ void ServerConnection::stop()
         ::close(m_serverSocket);
         m_serverSocket = -1;
     }
+
+    for(auto& client : m_clients)
+    {
+        client->stop();
+    }
+
+    cleanup();
 }
 
 void ServerConnection::run()
 {
     while(m_isRunning)
     {
-        sockaddr_in clientAddress{};
+        sockaddr_in clientAddress {};
         socklen_t clientAddressLen = sizeof(clientAddress);
+
+        std::cout << "servercon run\n";
 
         int newSocket = ::accept(m_serverSocket, (sockaddr*) &clientAddress, &clientAddressLen);
         if(newSocket < 0)
@@ -80,6 +89,18 @@ void ServerConnection::run()
         m_logs.add(
             Log(Log::INFO, std::format("Client id={} connected", newClient->getId()))
         );
+
+        std::unique_lock lock(m_clientsMutex);
         m_clients.push_back(std::move(newClient));
+        lock.unlock();
     }
+}
+
+void ServerConnection::cleanup()
+{
+    std::unique_lock lock(m_clientsMutex);
+    std::erase_if(m_clients, [](const std::unique_ptr<Client>& client)
+    {
+        return client->isDead();
+    });
 }

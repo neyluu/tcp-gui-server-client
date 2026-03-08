@@ -9,6 +9,9 @@ ServerApp::ServerApp()
     InitWindow(m_windowWidth, m_windowHeight, "Server window");
     SetTargetFPS(60);
     rlImGuiSetup(true);
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.FontGlobalScale = 1.5f;
 }
 
 ServerApp::~ServerApp()
@@ -21,6 +24,8 @@ void ServerApp::run()
 {
     while(!WindowShouldClose())
     {
+        m_serverConnection.cleanup();
+
         BeginDrawing();
         ClearBackground(DARKGRAY);
 
