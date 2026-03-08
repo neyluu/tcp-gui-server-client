@@ -16,10 +16,7 @@ public:
     void send(const std::string& message) const;
     std::string read() const;
     void disconnect() const;
-    bool isConnected() const { return m_isConnected; }
 private:
-    bool m_isConnected = false;
-
     sockaddr_in m_serverAddress {};
     int m_socket = 0;
 };

@@ -33,8 +33,8 @@ void ClientConnection::connect(const std::string& ip, const int port)
     timeout.tv_sec = 5;
     timeout.tv_usec = 0;
 
-    setsockopt (m_socket, SOL_SOCKET, SO_RCVTIMEO, &timeout,sizeof timeout);
-    setsockopt (m_socket, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout);
+    setsockopt(m_socket, SOL_SOCKET, SO_RCVTIMEO, &timeout,sizeof timeout);
+    setsockopt(m_socket, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout);
 
     int connectionResult = ::connect(m_socket, (sockaddr*) &m_serverAddress, sizeof(m_serverAddress));
     if(connectionResult < 0)
@@ -42,15 +42,18 @@ void ClientConnection::connect(const std::string& ip, const int port)
         ::close(m_socket);
         throw std::runtime_error("Connection failed");
     }
-
-    m_isConnected = true;
 }
 
 void ClientConnection::send(const std::string& message) const
 {
-    int res = ::send(m_socket, message.c_str(), message.length(), 0);
+    ssize_t res = ::send(m_socket, message.c_str(), message.length(), 0);
     if(res < 0)
     {
+        if( ! (errno == EINTR || errno == EAGAIN))
+        {
+            disconnect();
+        }
+
         throw std::runtime_error("Failed to sent message");
     }
 }
@@ -61,8 +64,18 @@ std::string ClientConnection::read() const
     char buffer[bufferSize];
 
     ssize_t readValue = ::read(m_socket, buffer, bufferSize);
+    if(readValue == 0)
+    {
+        disconnect();
+        throw std::runtime_error("Failed to connect with server");
+    }
     if(readValue < 0)
     {
+        if( ! (errno == EINTR || errno == EAGAIN))
+        {
+            disconnect();
+        }
+
         throw std::runtime_error("Failed to read message");
     }
 

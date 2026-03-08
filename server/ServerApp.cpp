@@ -51,7 +51,7 @@ void ServerApp::run()
                 m_status = "Running";
                 m_logs.add(Log(Log::INFO, "Server started"));
             }
-            catch(std::runtime_error error)
+            catch(std::runtime_error& error)
             {
                 m_logs.add(Log(Log::ERROR, error.what()));
             }
