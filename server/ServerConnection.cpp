@@ -16,9 +16,6 @@ void ServerConnection::init(const int port)
         throw std::runtime_error("Failed to create socket");
     }
 
-    int opt = 1;
-    ::setsockopt(m_serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-
     m_socketAddress.sin_family = AF_INET;
     m_socketAddress.sin_addr.s_addr = INADDR_ANY;
     m_socketAddress.sin_port = ::htons(port);
